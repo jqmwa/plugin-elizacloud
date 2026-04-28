@@ -20,6 +20,9 @@ export class CloudApiClient {
   setApiKey(key: string): void {
     this.apiKey = key;
   }
+  clearApiKey(): void {
+    this.apiKey = undefined;
+  }
   setBaseUrl(url: string): void {
     this.baseUrl = url.replace(/\/+$/, "");
   }

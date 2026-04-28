@@ -56,7 +56,7 @@ export class CloudAuthService extends Service {
   }
 
   async stop(): Promise<void> {
-    this.credentials = null;
+    this.clearAuth();
   }
 
   private async initialize(): Promise<void> {
@@ -159,6 +159,27 @@ export class CloudAuthService extends Service {
     logger.info(`[CloudAuth] ${action} (credits: $${response.data.credits.toFixed(2)})`);
 
     return this.credentials;
+  }
+
+  authenticateWithApiKey(input: {
+    apiKey: string;
+    organizationId?: string;
+    userId?: string;
+  }): CloudCredentials {
+    this.credentials = {
+      apiKey: input.apiKey,
+      userId: input.userId ?? "",
+      organizationId: input.organizationId ?? "",
+      authenticatedAt: Date.now(),
+    };
+    this.client.setApiKey(input.apiKey);
+    logger.info("[CloudAuth] Authenticated with newly linked API key");
+    return this.credentials;
+  }
+
+  clearAuth(): void {
+    this.credentials = null;
+    this.client.clearApiKey();
   }
 
   isAuthenticated(): boolean {
